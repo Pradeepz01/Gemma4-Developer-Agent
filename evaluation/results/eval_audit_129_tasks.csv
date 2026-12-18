@@ -1,0 +1,1166 @@
+task_id,repo,resolved,category,pytest_exit_code,tests_passed,tests_failed,tests_errors,failing_test,diff_stats,files_changed,tool_calls,duration_s,error_summary,test_failure_trace,patch_preview
+fastapi_15661,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,77.3,Model produced 0 lines of patch,,(none)
+fastapi_15588,fastapi/fastapi,False,ASSERTION_FAILURE,1,18,6,0,tests/test_sse.py::test_server_sent_event_single_line_fields_reject_newlines[first\nsecond-event],+6 / -0,fastapi/sse.py,49,274.0,FAILED tests/test_sse.py::test_server_sent_event_single_line_fields_reject_newlines[first\nsecond-event],"STDOUT:
+..........FFFFFF........                                                 [100%]
+=================================== FAILURES ===================================
+_ test_server_sent_event_single_line_fields_reject_newlines[first\nsecond-event] _
+
+field_name = 'event', value = 'first\nsecond'
+
+    @pytest.mark.parametrize(""field_name"", [""event"", ""id""])
+    @pytest.mark.parametrize(""value"", [""first\nsecond"", ""first\rsecond"", ""first\r\nsecond""])
+    def test_server_sent_event_single_line_fields_reject_newlines(
+        field_name: str, value: str
+    ):
+        with pytest.raises(ValueError, match=f""SSE '{field_name}' must be a single line""):
+>           ServerSentEvent(data=""test"", **{field_name: value})
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for ServerSentEvent
+E           event
+E             Value error, SSE 'event' must not contain newline characters [type=value_error, input_value='first\nsecond', input_type=str]
+E               For further ","diff --git a/fastapi/sse.py b/fastapi/sse.py
+index 901d82496..83df8187c 100644
+--- a/fastapi/sse.py
++++ b/fastapi/sse.py
+@@ -33,6 +33,11 @@ class EventSourceResponse(StreamingResponse):
+     media_type = ""text/event-stream""
+ 
+ 
++def _check_sse_field_no_newline(v: str | None, field_name: str) -> str | None:
++    if v is not None and ""\n"" in v:
++        raise ValueError(f""SSE '{field_name}' must not contain newline characters"")
++    return v
++
+ def _check_id_no_null(v: str | None) -> str | None:
+ "
+fastapi_15589,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,236.4,Model produced 0 lines of patch,,(none)
+fastapi_15030,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,59.6,Model produced 0 lines of patch,,(none)
+fastapi_14962,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,48,83.2,Model produced 0 lines of patch,,(none)
+fastapi_15280,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,76.0,Model produced 0 lines of patch,,(none)
+fastapi_14964,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,2,None,+14 / -0,fastapi/responses.py,29,184.6,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/test_tutorial/test_custom_response/test_tutorial001.py _
+ImportError while importing test module '/tmp/swegemma_sandbox_721ece3d-eab_i0mqfxtn/workspace/tests/test_tutorial/test_custom_response/test_tutorial001.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tutorial/test_custom_response/test_tutorial001.py:5: in <module>
+    from inline_snapshot import snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+_ ERROR collecting tests/test_tutorial/test_custom_response/test_tutorial001b.py _
+ImportError while importing test module '/tmp/swegemma_sandbox_721ece3d-eab_i0mqfxtn/workspace/tests/test_tutorial/test_custom_response/test_","diff --git a/fastapi/responses.py b/fastapi/responses.py
+index 6c8db6f3..774c4b67 100644
+--- a/fastapi/responses.py
++++ b/fastapi/responses.py
+@@ -1,5 +1,7 @@
+ from typing import Any
+ 
++import warnings
++
+ from starlette.responses import FileResponse as FileResponse  # noqa
+ from starlette.responses import HTMLResponse as HTMLResponse  # noqa
+ from starlette.responses import JSONResponse as JSONResponse  # noqa
+@@ -8,6 +10,8 @@ from starlette.responses import RedirectResponse as RedirectResponse "
+fastapi_15023,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,108.8,Model produced 0 lines of patch,,(none)
+fastapi_14986,fastapi/fastapi,False,ASSERTION_FAILURE,1,3,4,0,tests/test_openapi_cache_root_path.py::test_root_path_does_not_persist_across_requests,+3 / -3,fastapi/applications.py,49,136.1,FAILED tests/test_openapi_cache_root_path.py::test_root_path_does_not_persist_across_requests,"STDOUT:
+F.F.FF.                                                                  [100%]
+=================================== FAILURES ===================================
+_______________ test_root_path_does_not_persist_across_requests ________________
+
+    def test_root_path_does_not_persist_across_requests():
+        app = FastAPI()
+    
+        @app.get(""/"")
+        def read_root():  # pragma: no cover
+            return {""ok"": True}
+    
+        # Attacker request with a spoofed root_path
+        attacker_client = TestClient(app, root_path=""/evil-api"")
+        response1 = attacker_client.get(""/openapi.json"")
+        data1 = response1.json()
+>       assert any(s.get(""url"") == ""/evil-api"" for s in data1.get(""servers"", []))
+E       assert False
+E        +  where False = any(<generator object test_root_path_does_not_persist_across_requests.<locals>.<genexpr> at 0x7b6becd6ecf0>)
+
+tests/test_openapi_cache_root_path.py:16: AssertionError
+___________________ test_legitimate_root_path_still_ap","diff --git a/fastapi/applications.py b/fastapi/applications.py
+index ed05a1ff..858be9fa 100644
+--- a/fastapi/applications.py
++++ b/fastapi/applications.py
+@@ -1107,9 +1107,9 @@ class FastAPI(Starlette):
+             async def openapi(req: Request) -> JSONResponse:
+                 root_path = req.scope.get(""root_path"", """").rstrip(""/"")
+                 if root_path not in server_urls:
+-                    if root_path and self.root_path_in_servers:
+-                        self.servers.insert(0, "
+fastapi_14978,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,3,None,+2 / -0,fastapi/params.py,49,104.2,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+__________ ERROR collecting tests/test_strict_content_type_nested.py ___________
+tests/test_strict_content_type_nested.py:8: in <module>
+    inner_strict = APIRouter(prefix=""/strict"", strict_content_type=True)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: APIRouter.__init__() got an unexpected keyword argument 'strict_content_type'
+_______ ERROR collecting tests/test_strict_content_type_router_level.py ________
+tests/test_strict_content_type_router_level.py:6: in <module>
+    router_lax = APIRouter(prefix=""/lax"", strict_content_type=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: APIRouter.__init__() got an unexpected keyword argument 'strict_content_type'
+______ ERROR collecting tests/test_tutorial/test_body/test_tutorial001.py ______
+ImportError while importing test module '/tmp/swegemma_sandbox_70953872-e34_6vq","diff --git a/fastapi/params.py b/fastapi/params.py
+index 68f98708..10319db1 100644
+--- a/fastapi/params.py
++++ b/fastapi/params.py
+@@ -476,6 +476,7 @@ class Body(FieldInfo):  # type: ignore[misc]
+         annotation: Any | None = None,
+         embed: bool | None = None,
+         media_type: str = ""application/json"",
++        strict_content_type: bool = False,
+         alias: str | None = None,
+         alias_priority: int | None = _Unset,
+         validation_alias: str | AliasPath | AliasChoice"
+requests_7505,psf/requests,False,TEST_COLLECTION_ERROR,1,142,0,197,tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True,+2 / -2,src/requests/models.py,11,104.3,STDERR:,"STDOUT:
+.........EEEEEEEEEEE.......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE [ 21%]
+.....EEEEEEE..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEsEEEEEEEEEEEEE.EEEEEE.E [ 42%]
+..........E......EEEEEEEEE.EEE......EE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.E [ 63%]
+E........E......EE..EEEEEEx...E.EEEE.........................EEEEEEE.... [ 84%]
+E.E...........EE................E.........EEE.....EE.                    [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of TestRequests.test_no_content_length[GET] __________
+file /tmp/swegemma_sandbox_f58fbe42-cbb_792t4ko2/workspace/tests/test_requests.py, line 124
+      @pytest.mark.parametrize(""method"", (""GET"", ""HEAD""))
+      def test_no_content_length(self, httpbin, method):
+file /tmp/swegemma_sandbox_f58fbe42-cbb_792t4ko2/workspace/tests/conftest.py, line 34
+  @pytest.fixture
+  def httpbin(httpbin):
+E       recursive dependency involving fixture 'httpbin' detected
+>       available fixtures: c","diff --git a/src/requests/models.py b/src/requests/models.py
+index ebeba1e3..e798d91d 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -161,7 +161,7 @@ class RequestEncodingMixin:
+ 
+         if isinstance(data, (str, bytes)):
+             return data
+-        elif isinstance(data, _SupportsRead):
++        elif isinstance(data, _SupportsRead) or hasattr(data, ""read""):
+             return data
+         elif hasattr(data, ""__iter__""):
+             result: list[tuple[bytes, bytes]"
+requests_7502,psf/requests,False,TEST_COLLECTION_ERROR,1,142,0,196,tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True,+2 / -1,"src/requests/models.py, test.txt",26,216.7,STDERR:,"STDOUT:
+.........EEEEEEEEEEE.......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE [ 21%]
+.....EEEEEEE..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEsEEEEEEEEEEEE.EEEEEE.E. [ 42%]
+.........E......EEEEEEEEE.EEE......EE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EE [ 63%]
+........E......EE..EEEEEEx...E.EEEE.........................EEEEEEE....E [ 84%]
+.E...........EE................E.........EEE.....EE.                     [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of TestRequests.test_no_content_length[GET] __________
+file /tmp/swegemma_sandbox_6fe221fa-c61_2obbci0g/workspace/tests/test_requests.py, line 124
+      @pytest.mark.parametrize(""method"", (""GET"", ""HEAD""))
+      def test_no_content_length(self, httpbin, method):
+file /tmp/swegemma_sandbox_6fe221fa-c61_2obbci0g/workspace/tests/conftest.py, line 34
+  @pytest.fixture
+  def httpbin(httpbin):
+E       recursive dependency involving fixture 'httpbin' detected
+>       available fixtures: c","diff --git a/src/requests/models.py b/src/requests/models.py
+index c4cc028e..9a0f5841 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -236,7 +236,7 @@ class RequestEncodingMixin:
+ 
+             if isinstance(fp, (str, bytes, bytearray)):
+                 fdata = fp
+-            elif isinstance(fp, _SupportsRead):  # defensive check for untyped callers
++            elif isinstance(fp, _SupportsRead) or hasattr(fp, ""read""):  # defensive check for untyped callers
+               "
+requests_7433,psf/requests,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,252.5,Model produced 0 lines of patch,,(none)
+requests_7427,psf/requests,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,109.2,Model produced 0 lines of patch,,(none)
+requests_7315,psf/requests,False,ASSERTION_FAILURE,1,0,1,0,tests/test_adapters.py::test_request_url_handles_leading_path_separators,+0 / -2,src/requests/adapters.py,23,77.5,FAILED tests/test_adapters.py::test_request_url_handles_leading_path_separators,"STDOUT:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_request_url_handles_leading_path_separators _______________
+
+    def test_request_url_handles_leading_path_separators():
+        """"""See also https://github.com/psf/requests/issues/6643.""""""
+        a = requests.adapters.HTTPAdapter()
+        p = requests.Request(method=""GET"", url=""http://127.0.0.1:10000//v:h"").prepare()
+>       assert ""//v:h"" == a.request_url(p, {})
+E       AssertionError: assert '//v:h' == '/v:h'
+E         
+E         - /v:h
+E         + //v:h
+E         ? +
+
+tests/test_adapters.py:8: AssertionError
+- generated xml file: /tmp/swegemma_sandbox_d5fb5f6a-5ee_94lwcst5/tmp/_swegemma_junit_3d20e87837d0.xml -
+=========================== short test summary info ============================
+FAILED tests/test_adapters.py::test_request_url_handles_leading_path_separators
+1 failed in 0.05s
+
+STDERR","diff --git a/src/requests/adapters.py b/src/requests/adapters.py
+index 98f74465..27919468 100644
+--- a/src/requests/adapters.py
++++ b/src/requests/adapters.py
+@@ -545,8 +545,6 @@ class HTTPAdapter(BaseAdapter):
+             using_socks_proxy = proxy_scheme.startswith(""socks"")
+ 
+         url = request.path_url
+-        if url.startswith(""//""):  # Don't confuse urllib3
+-            url = f""/{url.lstrip('/')}""
+ 
+         if is_proxied_http_request and not using_socks_proxy:
+             url = urlde"
+requests_7328,psf/requests,False,TEST_COLLECTION_ERROR,1,142,0,194,tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True,+1 / -2,src/requests/sessions.py,13,106.8,STDERR:,"STDOUT:
+.........EEEEEEEEEEE.......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE [ 21%]
+.....EEEEEEE..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEsEEEEEEEEEEE.EEEEEE.E.. [ 42%]
+........E......EEEEEEEEE.EEE......EE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EE. [ 63%]
+.......E......E..EEEEEEx...E.EEEE.........................EEEEEEE....E.E [ 85%]
+...........EE................E.........EEE.....EE.                       [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of TestRequests.test_no_content_length[GET] __________
+file /tmp/swegemma_sandbox_905d3203-47a_uaq4g0y2/workspace/tests/test_requests.py, line 124
+      @pytest.mark.parametrize(""method"", (""GET"", ""HEAD""))
+      def test_no_content_length(self, httpbin, method):
+file /tmp/swegemma_sandbox_905d3203-47a_uaq4g0y2/workspace/tests/conftest.py, line 25
+  @pytest.fixture
+  def httpbin(httpbin):
+E       recursive dependency involving fixture 'httpbin' detected
+>       available fixtures: c","diff --git a/src/requests/sessions.py b/src/requests/sessions.py
+index 578cc44d..2d6a6c6f 100644
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -181,14 +181,13 @@ class SessionRedirectMixin:
+             # Update history and keep track of redirects.
+             # resp.history must ignore the original request in this loop
+             hist.append(resp)
+-            resp.history = hist[1:]
+ 
+             try:
+                 resp.content  # Consume socket so it can be released
+"
+requests_7309,psf/requests,False,ASSERTION_FAILURE,1,201,6,0,tests/test_utils.py::TestGetNetrcAuth::test_empty_default_credentials_ignored,+1 / -2,src/requests/utils.py,49,101.5,FAILED tests/test_utils.py::TestGetNetrcAuth::test_empty_default_credentials_ignored,"STDOUT:
+..s................F.................................................... [ 32%]
+..................................................................FFFF.. [ 65%]
+..F........................................................sssssssssss.. [ 98%]
+...s                                                                     [100%]
+=================================== FAILURES ===================================
+___________ TestGetNetrcAuth.test_empty_default_credentials_ignored ____________
+
+self = <tests.test_utils.TestGetNetrcAuth object at 0x7bc143ce0c20>
+tmp_path = PosixPath('/tmp/swegemma_sandbox_5502b5f8-786_0tnj4ml5/tmp/pytest-of-root/pytest-0/test_empty_default_credentials0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc143ad4b30>
+
+    def test_empty_default_credentials_ignored(self, tmp_path, monkeypatch):
+        """"""Empty default credentials should not be returned.""""""
+        netrc_path = tmp_path / "".netrc""
+        monkeypatch.setenv(""NETRC"", str(netrc_path))
+    ","diff --git a/src/requests/utils.py b/src/requests/utils.py
+index 54959bb8..805cf9d2 100644
+--- a/src/requests/utils.py
++++ b/src/requests/utils.py
+@@ -517,12 +517,11 @@ def _parse_content_type_header(header):
+     for param in params:
+         param = param.strip()
+         if param:
+-            key, value = param, True
+             index_of_equals = param.find(""="")
+             if index_of_equals != -1:
+                 key = param[:index_of_equals].strip(items_to_strip)
+                 value"
+requests_7205,psf/requests,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,91.7,Model produced 0 lines of patch,,(none)
+rich_4070,Textualize/rich,False,ASSERTION_FAILURE,1,123,1,0,test_console.py::test_input_password,+11 / -5,rich/logging.py,39,249.3,FAILED tests/test_console.py::test_input_password - OSError: pytest: reading ...,"STDOUT:
+..........................................F............................. [ 58%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_____________________________ test_input_password ______________________________
+
+prompt = '', stream = None
+
+    def unix_getpass(prompt='Password: ', stream=None):
+        """"""Prompt for a password, with echo turned off.
+    
+        Args:
+          prompt: Written on stream to ask for the input.  Default: 'Password: '
+          stream: A writable file object to display the prompt.  Defaults to
+                  the tty.  If no tty is available defaults to sys.stderr.
+        Returns:
+          The seKr3t input.
+        Raises:
+          EOFError: If our input tty or stdin was closed.
+          GetPassWarning: When we were unable to turn echo off on the input.
+    
+        Always restores terminal settings before returning.
+        """"""
+    ","diff --git a/rich/logging.py b/rich/logging.py
+index c3e7a5f6..e3a02e1a 100644
+--- a/rich/logging.py
++++ b/rich/logging.py
+@@ -1,18 +1,24 @@
++from __future__ import annotations
++
+ import logging
+ from datetime import datetime
+ from logging import Handler, LogRecord
+-from pathlib import Path
+ from types import ModuleType
+-from typing import ClassVar, Iterable, List, Optional, Type, Union
++from typing import TYPE_CHECKING, ClassVar, Iterable, List, Optional, Type, Union
+ 
+ from rich._null_file imp"
+rich_4077,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,85.1,Model produced 0 lines of patch,,(none)
+rich_4079,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,158.8,Model produced 0 lines of patch,,(none)
+rich_4076,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,52.1,Model produced 0 lines of patch,,(none)
+rich_4075,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,72.0,Model produced 0 lines of patch,,(none)
+rich_4006,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,113.3,Model produced 0 lines of patch,,(none)
+fastapi_14258,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,10,605.9,Model produced 0 lines of patch,,(none)
+fastapi_14851,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,69.8,Model produced 0 lines of patch,,(none)
+fastapi_14873,fastapi/fastapi,True,SUCCESS,0,10,0,0,None,+9 / -10,fastapi/routing.py,45,191.5,All tests passed,"STDOUT:
+..........                                                               [100%]
+- generated xml file: /tmp/swegemma_sandbox_3dbe6b4f-573_n702g4ip/tmp/_swegemma_junit_e97637d7c6fb.xml -
+10 passed in 0.64s
+
+STDERR:","diff --git a/fastapi/routing.py b/fastapi/routing.py
+index 0b4d2887..dee578e7 100644
+--- a/fastapi/routing.py
++++ b/fastapi/routing.py
+@@ -952,16 +952,6 @@ class APIRouter(routing.Router):
+             ),
+         ] = Default(generate_unique_id),
+     ) -> None:
+-        # Handle on_startup/on_shutdown locally since Starlette removed support
+-        # Ref: https://github.com/Kludex/starlette/pull/3117
+-        # TODO: deprecate this once the lifespan (or alternative) interface is improved
+-    "
+fastapi_13920,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,72.3,Model produced 0 lines of patch,,(none)
+fastapi_14794,fastapi/fastapi,True,SUCCESS,0,7,0,0,None,+1 / -2,fastapi/dependencies/utils.py,11,78.7,All tests passed,"STDOUT:
+.......                                                                  [100%]
+- generated xml file: /tmp/swegemma_sandbox_e50170a8-164_49i262du/tmp/_swegemma_junit_7c34957b823b.xml -
+7 passed in 0.41s
+
+STDERR:","diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py
+index fc5dfed8..883f9b74 100644
+--- a/fastapi/dependencies/utils.py
++++ b/fastapi/dependencies/utils.py
+@@ -449,7 +449,7 @@ def analyze_param(
+         depends = dataclasses.replace(depends, dependency=type_annotation)
+ 
+     # Handle non-param type annotations like Request
+-    if lenient_issubclass(
++    if depends is None and lenient_issubclass(
+         type_annotation,
+         (
+             Request,
+@@ -460,7 +460,"
+fastapi_14786,fastapi/fastapi,True,SUCCESS,0,9,0,0,None,+1 / -1,fastapi/security/utils.py,6,29.4,All tests passed,"STDOUT:
+.........                                                                [100%]
+- generated xml file: /tmp/swegemma_sandbox_20412dc3-16a_taooru7r/tmp/_swegemma_junit_8b70aa1d0a12.xml -
+9 passed in 0.45s
+
+STDERR:","diff --git a/fastapi/security/utils.py b/fastapi/security/utils.py
+index 002e68b4..fd349aec 100644
+--- a/fastapi/security/utils.py
++++ b/fastapi/security/utils.py
+@@ -7,4 +7,4 @@ def get_authorization_scheme_param(
+     if not authorization_header_value:
+         return """", """"
+     scheme, _, param = authorization_header_value.partition("" "")
+-    return scheme, param
++    return scheme, param.strip()
+"
+fastapi_14492,fastapi/fastapi,True,SUCCESS,0,2,0,0,None,+1 / -1,docs_src/metadata/tutorial001_1_py39.py,12,34.8,All tests passed,"STDOUT:
+..                                                                       [100%]
+- generated xml file: /tmp/swegemma_sandbox_e7345541-d6c_xofqegwu/tmp/_swegemma_junit_cabdc072bc63.xml -
+2 passed in 0.50s
+
+STDERR:","diff --git a/docs_src/metadata/tutorial001_1_py39.py b/docs_src/metadata/tutorial001_1_py39.py
+index a8f5b945..419232d8 100644
+--- a/docs_src/metadata/tutorial001_1_py39.py
++++ b/docs_src/metadata/tutorial001_1_py39.py
+@@ -28,7 +28,7 @@ app = FastAPI(
+     },
+     license_info={
+         ""name"": ""Apache 2.0"",
+-        ""identifier"": ""MIT"",
++        ""identifier"": ""Apache-2.0"",
+     },
+ )
+ 
+"
+fastapi_14479,fastapi/fastapi,False,ASSERTION_FAILURE,1,0,4,0,tests/test_invalid_sequence_param.py::test_invalid_sequence,+1 / -1,fastapi/dependencies/utils.py,6,46.0,FAILED tests/test_invalid_sequence_param.py::test_invalid_sequence - Assertio...,"STDOUT:
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________________________ test_invalid_sequence _____________________________
+
+    def test_invalid_sequence():
+        with pytest.raises(
+            AssertionError,
+            match=""Query parameter 'q' must be one of the supported types"",
+        ):
+            app = FastAPI()
+    
+            class Item(BaseModel):
+                title: str
+    
+>           @app.get(""/items/"")
+             ^^^^^^^^^^^^^^^^^^
+
+tests/test_invalid_sequence_param.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+fastapi/routing.py:1138: in decorator
+    self.add_api_route(
+fastapi/routing.py:1077: in add_api_route
+    route = route_class(
+fastapi/routing.py:696: in __init__
+    self.dependant = get_dependant(
+fastapi/dependencies/utils.py:283: in get_dependant
+    param_details = analyze_para","diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py
+index 39d0bd89..fec399eb 100644
+--- a/fastapi/dependencies/utils.py
++++ b/fastapi/dependencies/utils.py
+@@ -552,7 +552,7 @@ def analyze_param(
+                     # For Pydantic v1
+                     and getattr(field, ""shape"", 1) == 1
+                 )
+-            )
++            ), f""Query param '{param_name}' must be of one of the supported types""
+ 
+     return ParamDetails(type_annotation=type_annotation, depends="
+fastapi_14463,fastapi/fastapi,True,SUCCESS,0,1,0,0,None,+2 / -1,fastapi/openapi/utils.py,18,105.1,All tests passed,"STDOUT:
+.                                                                        [100%]
+- generated xml file: /tmp/swegemma_sandbox_056b9fba-13e_r1l3sdbb/tmp/_swegemma_junit_0a58d3bb4a8d.xml -
+1 passed in 0.41s
+
+STDERR:","diff --git a/fastapi/openapi/utils.py b/fastapi/openapi/utils.py
+index 75ff2610..cec1b2d3 100644
+--- a/fastapi/openapi/utils.py
++++ b/fastapi/openapi/utils.py
+@@ -1,4 +1,5 @@
+ import http.client
++import copy
+ import inspect
+ import warnings
+ from collections.abc import Sequence
+@@ -377,7 +378,7 @@ def get_openapi_path(
+                     additional_status_code,
+                     additional_response,
+                 ) in route.responses.items():
+-                    process_response = addit"
+fastapi_12942,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,120.2,Model produced 0 lines of patch,,(none)
+fastapi_14099,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,59.8,Model produced 0 lines of patch,,(none)
+fastapi_14609,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,97.2,Model produced 0 lines of patch,,(none)
+fastapi_14372,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,12,233.1,Model produced 0 lines of patch,,(none)
+fastapi_14349,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,45,266.7,Model produced 0 lines of patch,,(none)
+fastapi_14512,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,520.0,Model produced 0 lines of patch,,(none)
+fastapi_14487,fastapi/fastapi,False,ASSERTION_FAILURE,1,3,1,0,tests/test_tutorial/test_handling_errors/test_tutorial004.py::test_get_validation_error,+1 / -1,docs_src/handling_errors/tutorial006.py,12,41.1,FAILED tests/test_tutorial/test_handling_errors/test_tutorial004.py::test_get_validation_error,"STDOUT:
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+__________________________ test_get_validation_error ___________________________
+
+    def test_get_validation_error():
+        response = client.get(""/items/foo"")
+        assert response.status_code == 400, response.text
+>       assert ""Validation errors:"" in response.text
+E       assert 'Validation errors:' in '1 validation error:\n  {\'type\': \'int_parsing\', \'loc\': (\'path\', \'item_id\'), \'msg\': \'Input should be a val...23c24-1be_n6txlj3j/workspace/docs_src/handling_errors/tutorial004.py"", line 19, in read_item\n    GET /items/{item_id}'
+E        +  where '1 validation error:\n  {\'type\': \'int_parsing\', \'loc\': (\'path\', \'item_id\'), \'msg\': \'Input should be a val...23c24-1be_n6txlj3j/workspace/docs_src/handling_errors/tutorial004.py"", line 19, in read_item\n    GET /items/{item_id}' = <Response [400 B","diff --git a/docs_src/handling_errors/tutorial006.py b/docs_src/handling_errors/tutorial006.py
+index e05160d7..1471f164 100644
+--- a/docs_src/handling_errors/tutorial006.py
++++ b/docs_src/handling_errors/tutorial006.py
+@@ -17,7 +17,7 @@ async def custom_http_exception_handler(request, exc):
+ 
+ @app.exception_handler(RequestValidationError)
+ async def validation_exception_handler(request, exc):
+-    print(f""OMG! The client sent invalid data!: {exc}"")
++    print(f""OMG! The client sent invalid data"
+fastapi_11355,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,58.5,Model produced 0 lines of patch,,(none)
+fastapi_14485,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,62.9,Model produced 0 lines of patch,,(none)
+fastapi_14482,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,159.0,Model produced 0 lines of patch,,(none)
+fastapi_14306,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,84.0,Model produced 0 lines of patch,,(none)
+fastapi_14458,fastapi/fastapi,True,SUCCESS,0,12,0,0,None,+6 / -0,fastapi/dependencies/models.py,12,169.3,All tests passed,"STDOUT:
+............                                                             [100%]
+- generated xml file: /tmp/swegemma_sandbox_37c6cd14-63d_7nf9w3we/tmp/_swegemma_junit_3e51995dbc42.xml -
+12 passed in 0.45s
+
+STDERR:","diff --git a/fastapi/dependencies/models.py b/fastapi/dependencies/models.py
+index af168a17..62674f66 100644
+--- a/fastapi/dependencies/models.py
++++ b/fastapi/dependencies/models.py
+@@ -106,6 +106,8 @@ class Dependant:
+     def is_gen_callable(self) -> bool:
+         if self.call is None:
+             return False  # pragma: no cover
++        if inspect.isclass(_impartial(self.call)):
++            return False
+         if inspect.isgeneratorfunction(
+             _impartial(self.call)
+         "
+fastapi_14459,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,27,184.3,Model produced 0 lines of patch,,(none)
+fastapi_14448,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,201.3,Model produced 0 lines of patch,,(none)
+fastapi_14455,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,203.9,Model produced 0 lines of patch,,(none)
+fastapi_9753,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,164.0,Model produced 0 lines of patch,,(none)
+fastapi_14430,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,182.6,Model produced 0 lines of patch,,(none)
+fastapi_5077,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,331.7,Model produced 0 lines of patch,,(none)
+fastapi_9555,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,14,160.0,Model produced 0 lines of patch,,(none)
+fastapi_14361,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,1,None,+7 / -6,fastapi/_compat/v2.py,9,46.6,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+___________ ERROR collecting tests/test_schema_compat_pydantic_v2.py ___________
+ImportError while importing test module '/tmp/swegemma_sandbox_62fb05a7-184_espq88nd/workspace/tests/test_schema_compat_pydantic_v2.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_schema_compat_pydantic_v2.py:4: in <module>
+    from inline_snapshot import snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+- generated xml file: /tmp/swegemma_sandbox_62fb05a7-184_espq88nd/tmp/_swegemma_junit_541984a5bea9.xml -
+=========================== short test summary info ============================
+ERROR tests/test_schema_compat_pydantic_v2.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1","diff --git a/fastapi/_compat/v2.py b/fastapi/_compat/v2.py
+index 5cd49343..18ea6845 100644
+--- a/fastapi/_compat/v2.py
++++ b/fastapi/_compat/v2.py
+@@ -262,9 +262,9 @@ def _replace_refs(
+     new_schema = deepcopy(schema)
+     for key, value in new_schema.items():
+         if key == ""$ref"":
+-            value = schema[""$ref""]
++            value = new_schema[""$ref""]
+             if isinstance(value, str):
+-                ref_name = schema[""$ref""].split(""/"")[-1]
++                ref_name = value.s"
+fastapi_13207,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,1,None,+4 / -7,fastapi/_compat/v2.py,49,199.3,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/test_computed_fields.py ________________
+ImportError while importing test module '/tmp/swegemma_sandbox_a7461077-a1a_8ia715pa/workspace/tests/test_computed_fields.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_computed_fields.py:5: in <module>
+    from .utils import needs_pydanticv2
+tests/utils.py:5: in <module>
+    from inline_snapshot import Snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+- generated xml file: /tmp/swegemma_sandbox_a7461077-a1a_8ia715pa/tmp/_swegemma_junit_503cb372a267.xml -
+=========================== short test summary info ============================
+ERROR tests/test_computed_field","diff --git a/fastapi/_compat/v2.py b/fastapi/_compat/v2.py
+index 3d91814c..a74b2106 100644
+--- a/fastapi/_compat/v2.py
++++ b/fastapi/_compat/v2.py
+@@ -178,13 +178,10 @@ def get_schema_from_model_field(
+     field_mapping: Dict[
+         Tuple[ModelField, Literal[""validation"", ""serialization""]], JsonSchemaValue
+     ],
+-    separate_input_output_schemas: bool = True,
++    override_mode: Union[Literal[""validation""], None] = None,
+ ) -> Dict[str, Any]:
+-    override_mode: Union[Literal[""validation"""
+fastapi_14360,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,1,None,+5 / -2,fastapi/dependencies/utils.py,21,261.5,ModuleNotFoundError: No module named 'dirty_equals',"STDOUT:
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/test_request_param_model_by_alias.py __________
+ImportError while importing test module '/tmp/swegemma_sandbox_f35bccd5-809__elo2ah2/workspace/tests/test_request_param_model_by_alias.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_request_param_model_by_alias.py:1: in <module>
+    from dirty_equals import IsPartialDict
+E   ModuleNotFoundError: No module named 'dirty_equals'
+- generated xml file: /tmp/swegemma_sandbox_f35bccd5-809__elo2ah2/tmp/_swegemma_junit_e516ff7a447d.xml -
+=========================== short test summary info ============================
+ERROR tests/test_request_param_model_by_alias.py
+!!!!!!!!!!!!!!!!!!!! Interr","diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py
+index 20cb2c88..fc7e7777 100644
+--- a/fastapi/dependencies/utils.py
++++ b/fastapi/dependencies/utils.py
+@@ -787,9 +787,12 @@ def request_params_to_args(
+                 )
+         value = _get_multidict_value(field, received_params, alias=alias)
+         if value is not None:
+-            params_to_process[field.name] = value
++            params_to_process[alias or field.alias or field.name] = value
+         processed_ke"
+fastapi_14356,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,3,74.2,Model produced 0 lines of patch,,(none)
+fastapi_5624,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,333.4,Model produced 0 lines of patch,,(none)
+fastapi_14419,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,262.7,Model produced 0 lines of patch,,(none)
+fastapi_14301,fastapi/fastapi,True,SUCCESS,0,11,0,0,None,+1 / -1,fastapi/dependencies/utils.py,44,124.4,All tests passed,"STDOUT:
+...........                                                              [100%]
+- generated xml file: /tmp/swegemma_sandbox_95811f7e-7c4_ls2gcmvy/tmp/_swegemma_junit_5a568bdedf5c.xml -
+11 passed in 0.50s
+
+STDERR:","diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py
+index c5c6b69b..f71e84ee 100644
+--- a/fastapi/dependencies/utils.py
++++ b/fastapi/dependencies/utils.py
+@@ -129,7 +129,7 @@ def get_parameterless_sub_dependant(*, depends: params.Depends, path: str) -> De
+     if isinstance(depends, params.Security) and depends.scopes:
+         use_security_scopes.extend(depends.scopes)
+     return get_dependant(
+-        path=path, call=depends.dependency, security_scopes=use_security_sc"
+fastapi_14262,fastapi/fastapi,False,TEST_COLLECTION_ERROR,2,0,0,3,None,+5 / -0,"fastapi/dependencies/models.py, fastapi/dependencies/utils.py, fastapi/params.py",49,111.5,STDERR:,"STDOUT:
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/test_dependency_yield_scope.py _____________
+tests/test_dependency_yield_scope.py:5: in <module>
+    from fastapi import Depends, FastAPI
+fastapi/__init__.py:7: in <module>
+    from .applications import FastAPI as FastAPI
+fastapi/applications.py:17: in <module>
+    from fastapi import routing
+fastapi/routing.py:28: in <module>
+    from fastapi import params, temp_pydantic_v1_params
+fastapi/params.py:766: in <module>
+    class Depends:
+fastapi/params.py:769: in Depends
+    scope: Literal[""request"", ""function""] = ""request""
+           ^^^^^^^
+E   NameError: name 'Literal' is not defined
+_______ ERROR collecting tests/test_dependency_yield_scope_websockets.py _______
+tests/test_dependency_yield_scope_websockets.py:5: in <module>
+    from fastapi import Depends, FastAPI, WebSocket
+fastapi/__init__.py:7: in <module>
+    from .applications import FastAPI as FastAPI
+fas","diff --git a/fastapi/dependencies/models.py b/fastapi/dependencies/models.py
+index 418c1172..139497a6 100644
+--- a/fastapi/dependencies/models.py
++++ b/fastapi/dependencies/models.py
+@@ -30,6 +30,7 @@ class Dependant:
+     security_scopes_param_name: Optional[str] = None
+     security_scopes: Optional[List[str]] = None
+     use_cache: bool = True
++    scope: Literal[""request"", ""function""] = ""request""
+     path: Optional[str] = None
+     cache_key: Tuple[Optional[Callable[..., Any]], Tuple[str, ."
+fastapi_14266,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,1,None,+4 / -0,"fastapi/applications.py, fastapi/openapi/utils.py",33,106.4,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+_____ ERROR collecting tests/test_top_level_security_scheme_in_openapi.py ______
+ImportError while importing test module '/tmp/swegemma_sandbox_e89d1721-0b0_f7zj50xf/workspace/tests/test_top_level_security_scheme_in_openapi.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_top_level_security_scheme_in_openapi.py:7: in <module>
+    from inline_snapshot import snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+- generated xml file: /tmp/swegemma_sandbox_e89d1721-0b0_f7zj50xf/tmp/_swegemma_junit_bd4d5fc5e9ff.xml -
+=========================== short test summary info ============================
+ERROR tests/test_top_level_security_scheme_in_openapi.py
+!!","diff --git a/fastapi/applications.py b/fastapi/applications.py
+index 0a47699a..953563bb 100644
+--- a/fastapi/applications.py
++++ b/fastapi/applications.py
+@@ -1072,6 +1072,7 @@ class FastAPI(Starlette):
+                 servers=self.servers,
+                 separate_input_output_schemas=self.separate_input_output_schemas,
+                 external_docs=self.openapi_external_docs,
++                security_schemes=getattr(self, ""security_schemes"", None),
+             )
+         return self.opena"
+fastapi_14246,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,2,None,+1 / -1,fastapi/_compat/v2.py,28,83.0,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/test_no_schema_split.py ________________
+ImportError while importing test module '/tmp/swegemma_sandbox_72bd64d6-248_76ugb_67/workspace/tests/test_no_schema_split.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_no_schema_split.py:10: in <module>
+    from inline_snapshot import snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+____ ERROR collecting tests/test_pydantic_v1_v2_multifile/test_multifile.py ____
+ImportError while importing test module '/tmp/swegemma_sandbox_72bd64d6-248_76ugb_67/workspace/tests/test_pydantic_v1_v2_multifile/test_multifile.py'.
+Hint: make sure your test modules/packages have valid ","diff --git a/fastapi/_compat/v2.py b/fastapi/_compat/v2.py
+index fb2c691d..49ca9bea 100644
+--- a/fastapi/_compat/v2.py
++++ b/fastapi/_compat/v2.py
+@@ -218,7 +218,7 @@ def get_definitions(
+     }
+ 
+     inputs = [
+-        (field, override_mode or field.mode, field._type_adapter.core_schema)
++        (field, override_mode if override_mode is not None else field.mode, field._type_adapter.core_schema)
+         for field in list(fields) + list(unique_flat_model_fields)
+     ]
+     field_mapping, def"
+fastapi_14186,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,97.5,Model produced 0 lines of patch,,(none)
+fastapi_9425,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,60.4,Model produced 0 lines of patch,,(none)
+fastapi_13713,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,93.2,Model produced 0 lines of patch,,(none)
+fastapi_14077,fastapi/fastapi,True,SUCCESS,0,3,0,0,None,+2 / -2,fastapi/exception_handlers.py,49,141.0,All tests passed,"STDOUT:
+...                                                                      [100%]
+- generated xml file: /tmp/swegemma_sandbox_93a282b8-e8c_xshwsl1v/tmp/_swegemma_junit_6de887a11ccc.xml -
+3 passed in 0.38s
+
+STDERR:","diff --git a/fastapi/exception_handlers.py b/fastapi/exception_handlers.py
+index 6c2ba7fe..475dd7bd 100644
+--- a/fastapi/exception_handlers.py
++++ b/fastapi/exception_handlers.py
+@@ -5,7 +5,7 @@ from fastapi.websockets import WebSocket
+ from starlette.exceptions import HTTPException
+ from starlette.requests import Request
+ from starlette.responses import JSONResponse, Response
+-from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY, WS_1008_POLICY_VIOLATION
++from starlette.status import WS_1"
+rich_3718,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,9,147.3,Model produced 0 lines of patch,,(none)
+rich_3934,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,129.9,Model produced 0 lines of patch,,(none)
+rich_3953,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,134.6,Model produced 0 lines of patch,,(none)
+rich_3944,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,71.2,Model produced 0 lines of patch,,(none)
+rich_3942,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,150.7,Model produced 0 lines of patch,,(none)
+rich_3938,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,118.5,Model produced 0 lines of patch,,(none)
+rich_3882,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,9,76.0,Model produced 0 lines of patch,,(none)
+rich_3894,Textualize/rich,True,SUCCESS,0,42,0,0,None,+4 / -0,rich/_inspect.py,5,33.0,All tests passed,"STDOUT:
+...s....sss...................................                           [100%]
+- generated xml file: /tmp/swegemma_sandbox_ee5c8350-5fd_hxxpotlq/tmp/_swegemma_junit_71ef94cfa21d.xml -
+42 passed, 4 skipped in 0.12s
+
+STDERR:","diff --git a/rich/_inspect.py b/rich/_inspect.py
+index 27d65cec..05d5eecc 100644
+--- a/rich/_inspect.py
++++ b/rich/_inspect.py
+@@ -101,6 +101,10 @@ class Inspect(JupyterMixin):
+         signature_text = self.highlighter(_signature)
+ 
+         qualname = name or getattr(obj, ""__qualname__"", name)
++        if not isinstance(qualname, str):
++            qualname = getattr(obj, ""__name__"", name)
++            if not isinstance(qualname, str):
++                qualname = name
+ 
+         # If obj is a "
+rich_3935,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,130.8,Model produced 0 lines of patch,,(none)
+rich_3905,Textualize/rich,True,SUCCESS,0,39,0,0,None,+4 / -3,rich/progress.py,18,67.4,All tests passed,"STDOUT:
+.......................................                                  [100%]
+- generated xml file: /tmp/swegemma_sandbox_4093977f-942_fossrfpg/tmp/_swegemma_junit_23e28fa0b2fc.xml -
+39 passed in 0.45s
+
+STDERR:","diff --git a/rich/progress.py b/rich/progress.py
+index 421e1411..f55b981e 100644
+--- a/rich/progress.py
++++ b/rich/progress.py
+@@ -1172,9 +1172,10 @@ class Progress(JupyterMixin):
+ 
+     def stop(self) -> None:
+         """"""Stop the progress display.""""""
+-        self.live.stop()
+-        if not self.console.is_interactive and not self.console.is_jupyter:
+-            self.console.print()
++        if not self.disable:
++            self.live.stop()
++            if not self.console.is_interactive an"
+rich_3930,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,66.9,Model produced 0 lines of patch,,(none)
+httpx_3672,encode/httpx,False,TEST_COLLECTION_ERROR,2,0,0,1,None,+5 / -2,"src/httpx/_parsers.py, src/httpx/_server.py",49,180.5,STDERR:,"STDOUT:
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_parsers.py ____________________
+tests/test_parsers.py:5: in <module>
+    class TrickleIO(httpx.Stream):
+                    ^^^^^^^^^^^^
+E   AttributeError: module 'httpx' has no attribute 'Stream'. Did you mean: 'stream'?
+- generated xml file: /tmp/swegemma_sandbox_0ebf18ea-359_bj505a83/tmp/_swegemma_junit_78a97afd5c4b.xml -
+=========================== short test summary info ============================
+ERROR tests/test_parsers.py - AttributeError: module 'httpx' has no attribute...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.17s
+
+STDERR:","diff --git a/src/httpx/_parsers.py b/src/httpx/_parsers.py
+index 830fccd..447d8a0 100644
+--- a/src/httpx/_parsers.py
++++ b/src/httpx/_parsers.py
+@@ -375,7 +375,7 @@ class HTTPParser:
+             self.recv_state = State.DONE
+         return body
+ 
+-    def complete(self):
++    def reset(self):
+         is_fully_complete = self.send_state == State.DONE and self.recv_state == State.DONE
+         is_keepalive = self.send_keep_alive and self.recv_keep_alive
+ 
+@@ -398,6 +398,9 @@ class HTTPParser:
+  "
+fastapi_14791,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,7,None,+2 / -0,fastapi/openapi/utils.py,5,40.0,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/test_additional_responses_custom_model_in_callback.py _
+ImportError while importing test module '/tmp/swegemma_sandbox_40dd3ede-690_qm2_t5bw/workspace/tests/test_additional_responses_custom_model_in_callback.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_additional_responses_custom_model_in_callback.py:3: in <module>
+    from inline_snapshot import snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+_________ ERROR collecting tests/test_filter_pydantic_sub_model_pv2.py _________
+ImportError while importing test module '/tmp/swegemma_sandbox_40dd3ede-690_qm2_t5bw/workspace/tests/test_filter_pydantic_sub_model_pv2.py'.
+Hint:","diff --git a/fastapi/openapi/utils.py b/fastapi/openapi/utils.py
+index 75ff2610..29f03bd2 100644
+--- a/fastapi/openapi/utils.py
++++ b/fastapi/openapi/utils.py
+@@ -49,6 +49,8 @@ validation_error_definition = {
+         },
+         ""msg"": {""title"": ""Message"", ""type"": ""string""},
+         ""type"": {""title"": ""Error Type"", ""type"": ""string""},
++        ""input"": {""title"": ""Input""},
++        ""ctx"": {""title"": ""Context"", ""type"": ""object""},
+     },
+     ""required"": [""loc"", ""msg"", ""type""],
+ }
+"
+fastapi_15800,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,72.7,Model produced 0 lines of patch,,(none)
+fastapi_15785,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,76.5,Model produced 0 lines of patch,,(none)
+fastapi_14371,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,122.9,Model produced 0 lines of patch,,(none)
+fastapi_14605,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,30,142.8,Model produced 0 lines of patch,,(none)
+fastapi_15763,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,8,195.5,Model produced 0 lines of patch,,(none)
+fastapi_14583,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,19,189.9,Model produced 0 lines of patch,,(none)
+fastapi_15745,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,48,87.0,Model produced 0 lines of patch,,(none)
+fastapi_14297,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,1,None,+11 / -1,fastapi/_compat/v2.py,8,149.4,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_compat.py _____________________
+ImportError while importing test module '/tmp/swegemma_sandbox_86529392-3c8_uuymqpq1/workspace/tests/test_compat.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_compat.py:17: in <module>
+    from .utils import needs_py_lt_314, needs_pydanticv2
+tests/utils.py:5: in <module>
+    from inline_snapshot import Snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+- generated xml file: /tmp/swegemma_sandbox_86529392-3c8_uuymqpq1/tmp/_swegemma_junit_0a0021dc97f4.xml -
+=========================== short test summary info ============================
+ERROR tests/test_compat.py
+!!!!","diff --git a/fastapi/_compat/v2.py b/fastapi/_compat/v2.py
+index 7196a619..599f7917 100644
+--- a/fastapi/_compat/v2.py
++++ b/fastapi/_compat/v2.py
+@@ -370,7 +370,17 @@ def copy_field_info(*, field_info: FieldInfo, annotation: Any) -> FieldInfo:
+ 
+ 
+ def serialize_sequence_value(*, field: ModelField, value: Any) -> Sequence[Any]:
+-    origin_type = get_origin(field.field_info.annotation) or field.field_info.annotation
++    annotation = field.field_info.annotation
++    origin_type = get_origin(ann"
+fastapi_14303,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,1,None,+6 / -2,fastapi/dependencies/utils.py,6,41.4,ModuleNotFoundError: No module named 'dirty_equals',"STDOUT:
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_forms_single_model.py _______________
+ImportError while importing test module '/tmp/swegemma_sandbox_d244209f-f0c_b8iy155t/workspace/tests/test_forms_single_model.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_forms_single_model.py:3: in <module>
+    from dirty_equals import IsDict
+E   ModuleNotFoundError: No module named 'dirty_equals'
+- generated xml file: /tmp/swegemma_sandbox_d244209f-f0c_b8iy155t/tmp/_swegemma_junit_d79f1d80beed.xml -
+=========================== short test summary info ============================
+ERROR tests/test_forms_single_model.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!","diff --git a/fastapi/dependencies/utils.py b/fastapi/dependencies/utils.py
+index 0f25a3c3..2b2e6c5a 100644
+--- a/fastapi/dependencies/utils.py
++++ b/fastapi/dependencies/utils.py
+@@ -903,9 +903,13 @@ async def _extract_form_body(
+         if value is not None:
+             values[field.alias] = value
+     field_aliases = {field.alias for field in body_fields}
+-    for key, value in received_body.items():
++    for key in received_body.keys():
+         if key not in field_aliases:
+-            val"
+fastapi_13537,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,63.3,Model produced 0 lines of patch,,(none)
+fastapi_14953,fastapi/fastapi,False,MISSING_DEPENDENCY_OR_IMPORT,2,0,0,7,None,+1 / -1,fastapi/datastructures.py,4,29.9,ModuleNotFoundError: No module named 'inline_snapshot',"STDOUT:
+
+==================================== ERRORS ====================================
+_ ERROR collecting tests/test_tutorial/test_json_base64_bytes/test_tutorial001.py _
+ImportError while importing test module '/tmp/swegemma_sandbox_0ecbde4b-b19_ebue1q_1/workspace/tests/test_tutorial/test_json_base64_bytes/test_tutorial001.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tutorial/test_json_base64_bytes/test_tutorial001.py:5: in <module>
+    from inline_snapshot import snapshot
+E   ModuleNotFoundError: No module named 'inline_snapshot'
+_ ERROR collecting tests/test_tutorial/test_request_files/test_tutorial001.py __
+ImportError while importing test module '/tmp/swegemma_sandbox_0ecbde4b-b19_ebue1q_1/workspace/tests/test_tutorial/test_request_files/tes","diff --git a/fastapi/datastructures.py b/fastapi/datastructures.py
+index c04b5f0f..479e1a7c 100644
+--- a/fastapi/datastructures.py
++++ b/fastapi/datastructures.py
+@@ -139,7 +139,7 @@ class UploadFile(StarletteUploadFile):
+     def __get_pydantic_json_schema__(
+         cls, core_schema: Mapping[str, Any], handler: GetJsonSchemaHandler
+     ) -> dict[str, Any]:
+-        return {""type"": ""string"", ""format"": ""binary""}
++        return {""type"": ""string"", ""contentMediaType"": ""application/octet-stream""}"
+fastapi_13786,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,137.8,Model produced 0 lines of patch,,(none)
+fastapi_14616,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,180.0,Model produced 0 lines of patch,,(none)
+fastapi_11194,fastapi/fastapi,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,63.0,Model produced 0 lines of patch,,(none)
+requests_6757,psf/requests,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,52.7,Model produced 0 lines of patch,,(none)
+requests_6629,psf/requests,False,TEST_COLLECTION_ERROR,1,136,0,185,tests/test_requests.py::TestRequests::test_no_content_length[GET],+3 / -0,src/requests/exceptions.py,18,182.4,STDERR:,"STDOUT:
+.........EEEEEEEEEEE.......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE. [ 22%]
+....EEEEEEE..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEsEEEEEEEEEEE.EEEEEE.E.... [ 44%]
+......E......EEEEEEEEE.EEE....EE.EEEEEEEEEEEEEEEEEEEEEEEEEE.EE........E. [ 66%]
+.....E..EEEEEEx...E.EEEE.........................EEEEEEE....E.E......... [ 89%]
+..EE................E.........EEE..                                      [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of TestRequests.test_no_content_length[GET] __________
+file /tmp/swegemma_sandbox_b2d749b7-a73_ngy66eop/workspace/tests/test_requests.py, line 118
+      @pytest.mark.parametrize(""method"", (""GET"", ""HEAD""))
+      def test_no_content_length(self, httpbin, method):
+file /tmp/swegemma_sandbox_b2d749b7-a73_ngy66eop/workspace/tests/conftest.py, line 25
+  @pytest.fixture
+  def httpbin(httpbin):
+E       recursive dependency involving fixture 'httpbin' detected
+>       available fixtures: c","diff --git a/src/requests/exceptions.py b/src/requests/exceptions.py
+index e1cedf88..b311e1ee 100644
+--- a/src/requests/exceptions.py
++++ b/src/requests/exceptions.py
+@@ -41,6 +41,9 @@ class JSONDecodeError(InvalidJSONError, CompatJSONDecodeError):
+         CompatJSONDecodeError.__init__(self, *args)
+         InvalidJSONError.__init__(self, *self.args, **kwargs)
+ 
++    def __reduce__(self):
++        return CompatJSONDecodeError.__reduce__(self)
++
+ 
+ class HTTPError(RequestException):
+     """"""An "
+requests_6644,psf/requests,True,SUCCESS,0,1,0,0,None,+2 / -0,src/requests/models.py,49,113.2,All tests passed,"STDOUT:
+.                                                                        [100%]
+- generated xml file: /tmp/swegemma_sandbox_7968ed80-21e_ijeh4mv1/tmp/_swegemma_junit_252b07641111.xml -
+1 passed in 0.02s
+
+STDERR:","diff --git a/src/requests/models.py b/src/requests/models.py
+index 44556394..618b4b30 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -93,6 +93,8 @@ class RequestEncodingMixin:
+         path = p.path
+         if not path:
+             path = ""/""
++        elif path.startswith(""//""):
++            path = ""/"" + path.lstrip(""/"")
+ 
+         url.append(path)
+ 
+"
+requests_6589,psf/requests,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,74.2,Model produced 0 lines of patch,,(none)
+requests_6592,psf/requests,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,68.5,Model produced 0 lines of patch,,(none)
+rich_3180,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,91.1,Model produced 0 lines of patch,,(none)
+rich_3486,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,69.5,Model produced 0 lines of patch,,(none)
+rich_3777,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,90.4,Model produced 0 lines of patch,,(none)
+rich_3468,Textualize/rich,False,ASSERTION_FAILURE,1,97,1,0,tests/test_console.py::test_brokenpipeerror,+14 / -5,rich/console.py,20,72.9,FAILED tests/test_console.py::test_brokenpipeerror - AssertionError: assert 1...,"STDOUT:
+........................................................................ [ 73%]
+.........................F                                               [100%]
+=================================== FAILURES ===================================
+_____________________________ test_brokenpipeerror _____________________________
+
+    @pytest.mark.skipif(sys.platform == ""win32"", reason=""does not run on windows"")
+    def test_brokenpipeerror() -> None:
+        """"""Test BrokenPipe works as expected.""""""
+        which_py, which_head = ([""which"", cmd] for cmd in (""python"", ""head""))
+        rich_cmd = ""python -m rich"".split()
+        for cmd in [which_py, which_head, rich_cmd]:
+            check = subprocess.run(cmd).returncode
+            if check != 0:
+                return  # Only test on suitable Unix platforms
+        head_cmd = ""head -1"".split()
+        proc1 = subprocess.Popen(rich_cmd, stdout=subprocess.PIPE)
+        proc2 = subprocess.Popen(head_cmd, stdin=proc1.stdout, stdout=subproc","diff --git a/rich/console.py b/rich/console.py
+index ee543553..bafbe917 100644
+--- a/rich/console.py
++++ b/rich/console.py
+@@ -2054,18 +2054,27 @@ class Console:
+                                     if batch:
+                                         write("""".join(batch))
+                                         batch.clear()
+-                            except UnicodeEncodeError as error:
+-                                error.reason = f""{error.reason}\n*** You may need to add PYTHONIOENCODING=u"
+rich_3782,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,164.2,Model produced 0 lines of patch,,(none)
+rich_3772,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,48,250.4,Model produced 0 lines of patch,,(none)
+rich_3296,Textualize/rich,False,ASSERTION_FAILURE,1,20,4,0,tests/test_syntax.py::test_blank_lines,+1 / -1,rich/syntax.py,14,51.4,FAILED tests/test_syntax.py::test_blank_lines - AssertionError: assert '\x1b[...,"STDOUT:
+F...F...........F...F...                                                 [100%]
+=================================== FAILURES ===================================
+_______________________________ test_blank_lines _______________________________
+
+    def test_blank_lines():
+        code = ""\n\nimport this\n\n""
+        syntax = Syntax(
+            code, lexer=""python"", theme=""ascii_light"", code_width=30, line_numbers=True
+        )
+        result = render(syntax)
+        print(repr(result))
+>       assert (
+            result
+            == ""\x1b[1;38;2;24;24;24;48;2;248;248;248m  \x1b[0m\x1b[38;2;173;173;173;48;2;248;248;248m1 \x1b[0m\x1b[48;2;248;248;248m                              \x1b[0m\n\x1b[1;38;2;24;24;24;48;2;248;248;248m  \x1b[0m\x1b[38;2;173;173;173;48;2;248;248;248m2 \x1b[0m\x1b[48;2;248;248;248m                              \x1b[0m\n\x1b[1;38;2;24;24;24;48;2;248;248;248m  \x1b[0m\x1b[38;2;173;173;173;48;2;248;248;248m3 \x1b[0m\x1b[1;38;2;0;128;0;48;2;248;248;248mimpor","diff --git a/rich/syntax.py b/rich/syntax.py
+index f3ceff75..9a8cc61f 100644
+--- a/rich/syntax.py
++++ b/rich/syntax.py
+@@ -620,7 +620,7 @@ class Syntax(JupyterMixin):
+         segments = Segments(self._get_syntax(console, options))
+         if self.padding:
+             yield Padding(
+-                segments, style=self._theme.get_background_style(), pad=self.padding
++                segments, style=self.background_style or self._theme.get_background_style(), pad=self.padding
+             )
+  "
+rich_3675,Textualize/rich,False,ASSERTION_FAILURE,1,98,1,0,tests/test_console.py::test_tty_compatible,+3 / -2,rich/console.py,12,43.2,FAILED tests/test_console.py::test_tty_compatible - assert False,"STDOUT:
+........................................................................ [ 72%]
+..........................F                                              [100%]
+=================================== FAILURES ===================================
+_____________________________ test_tty_compatible ______________________________
+
+    def test_tty_compatible() -> None:
+        """"""Check TTY_COMPATIBLE environment var.""""""
+    
+        class FakeTTY:
+            """"""An file file-like which reports it is a TTY.""""""
+    
+            def __init__(self) -> None:
+                self.called_isatty = False
+    
+            def isatty(self) -> bool:
+                self.called_isatty = True
+                return True
+    
+        class FakeFile:
+            """"""A file object that reports False for isatty""""""
+    
+            def __init__(self) -> None:
+                self.called_isatty = False
+    
+            def isatty(self) -> bool:
+                self.called_isatty = True
+                return","diff --git a/rich/console.py b/rich/console.py
+index 3ec9a8aa..a4ca6697 100644
+--- a/rich/console.py
++++ b/rich/console.py
+@@ -948,9 +948,10 @@ class Console:
+             # return False for Jupyter, which may have FORCE_COLOR set
+             return False
+ 
+-        # If FORCE_COLOR env var has any value at all, we assume a terminal.
++        # If FORCE_COLOR or TTY_COMPATIBLE env var has any value at all, we assume a terminal.
+         force_color = self._environ.get(""FORCE_COLOR"")
+-        if"
+rich_3676,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,48,170.0,Model produced 0 lines of patch,,(none)
+rich_3518,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,14,158.3,Model produced 0 lines of patch,,(none)
+rich_3535,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,91.2,Model produced 0 lines of patch,,(none)
+rich_3521,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,99.8,Model produced 0 lines of patch,,(none)
+rich_3506,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,116.6,Model produced 0 lines of patch,,(none)
+rich_3480,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,15,602.8,Model produced 0 lines of patch,,(none)
+rich_3472,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,101.7,Model produced 0 lines of patch,,(none)
+rich_3454,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,47,95.6,Model produced 0 lines of patch,,(none)
+rich_3471,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,90.6,Model produced 0 lines of patch,,(none)
+rich_3470,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,19,225.2,Model produced 0 lines of patch,,(none)
+rich_3469,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,48,282.7,Model produced 0 lines of patch,,(none)
+rich_3052,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,11,193.0,Model produced 0 lines of patch,,(none)
+rich_3278,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,200.3,Model produced 0 lines of patch,,(none)
+rich_2943,Textualize/rich,True,SUCCESS,0,27,0,0,None,+1 / -1,rich/style.py,11,34.9,All tests passed,"STDOUT:
+...........................                                              [100%]
+- generated xml file: /tmp/swegemma_sandbox_116b2eab-027_2i2slrgz/tmp/_swegemma_junit_1e4b9b54dc30.xml -
+27 passed in 0.09s
+
+STDERR:","diff --git a/rich/style.py b/rich/style.py
+index 313c8894..262fd6ec 100644
+--- a/rich/style.py
++++ b/rich/style.py
+@@ -663,7 +663,7 @@ class Style:
+         style._set_attributes = self._set_attributes
+         style._link = None
+         style._link_id = """"
+-        style._hash = self._hash
++        style._hash = None
+         style._null = False
+         style._meta = None
+         return style
+"
+rich_2725,Textualize/rich,True,SUCCESS,0,19,0,0,None,+5 / -5,rich/table.py,19,93.3,All tests passed,"STDOUT:
+...................                                                      [100%]
+- generated xml file: /tmp/swegemma_sandbox_e927e13c-63f_z4sp95d6/tmp/_swegemma_junit_4b397dbfa3e8.xml -
+19 passed in 0.11s
+
+STDERR:","diff --git a/rich/table.py b/rich/table.py
+index fe4054cf..44e457be 100644
+--- a/rich/table.py
++++ b/rich/table.py
+@@ -775,16 +775,16 @@ class Table(JupyterMixin):
+                     _Segment(_box.head_right, border_style),
+                     _Segment(_box.head_vertical, border_style),
+                 ),
+-                (
+-                    _Segment(_box.foot_left, border_style),
+-                    _Segment(_box.foot_right, border_style),
+-                    _Segment(_box.foot_vertica"
+rich_3105,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,52.7,Model produced 0 lines of patch,,(none)
+rich_3130,Textualize/rich,False,ASSERTION_FAILURE,1,4,2,0,tests/test_markdown.py::test_markdown_render,+5 / -2,rich/markdown.py,15,55.4,FAILED tests/test_markdown.py::test_markdown_render - AssertionError: assert ...,"STDOUT:
+FF....                                                                   [100%]
+=================================== FAILURES ===================================
+_____________________________ test_markdown_render _____________________________
+
+    def test_markdown_render():
+        markdown = Markdown(MARKDOWN)
+        rendered_markdown = render(markdown)
+        expected = ""┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓\n┃                                             \x1b[1mHeading\x1b[0m                                              ┃\n┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n\n\n                                            \x1b[1;4mSub-heading\x1b[0m                                             \n\n                                              \x1b[1mHeading\x1b[0m                                               \n\n                                             \x1b[1;","diff --git a/rich/markdown.py b/rich/markdown.py
+index 704da301..abf811fb 100644
+--- a/rich/markdown.py
++++ b/rich/markdown.py
+@@ -334,10 +334,13 @@ class TableDataElement(MarkdownElement):
+         self.justify = justify
+ 
+     def on_text(self, context: ""MarkdownContext"", text: TextType) -> None:
++        if isinstance(self.content, str):
++            self.content = Text(self.content, justify=self.justify)
++
+         plain = text.plain if isinstance(text, Text) else text
+         style = text."
+rich_3043,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,94.7,Model produced 0 lines of patch,,(none)
+rich_3067,Textualize/rich,True,SUCCESS,0,82,0,0,None,+1 / -1,rich/highlighter.py,13,53.0,All tests passed,"STDOUT:
+........................................................................ [ 87%]
+..........                                                               [100%]
+- generated xml file: /tmp/swegemma_sandbox_deeacd6a-f95_rxbgk_8z/tmp/_swegemma_junit_4b5719f0d095.xml -
+82 passed in 0.11s
+
+STDERR:","diff --git a/rich/highlighter.py b/rich/highlighter.py
+index c2646794..27714b25 100644
+--- a/rich/highlighter.py
++++ b/rich/highlighter.py
+@@ -98,7 +98,7 @@ class ReprHighlighter(RegexHighlighter):
+             r""(?P<number>(?<!\w)\-?[0-9]+\.?[0-9]*(e[-+]?\d+?)?\b|0x[0-9a-fA-F]*)"",
+             r""(?P<path>\B(/[-\w._+]+)*\/)(?P<filename>[-\w._+]*)?"",
+             r""(?<![\\\w])(?P<str>b?'''.*?(?<!\\)'''|b?'.*?(?<!\\)'|b?\""\""\"".*?(?<!\\)\""\""\""|b?\"".*?(?<!\\)\"")"",
+-            r""(?P<url>(file|https|"
+rich_3006,Textualize/rich,True,SUCCESS,0,8,0,0,None,+1 / -1,rich/repr.py,30,103.6,All tests passed,"STDOUT:
+........                                                                 [100%]
+- generated xml file: /tmp/swegemma_sandbox_ea9ba505-86c_api5eea8/tmp/_swegemma_junit_e5e2df17f3af.xml -
+8 passed in 0.04s
+
+STDERR:","diff --git a/rich/repr.py b/rich/repr.py
+index 9dd65cde..95331006 100644
+--- a/rich/repr.py
++++ b/rich/repr.py
+@@ -76,7 +76,7 @@ def auto(
+                         param.POSITIONAL_OR_KEYWORD,
+                         param.KEYWORD_ONLY,
+                     ):
+-                        if param.default == param.empty:
++                        if param.default is param.empty:
+                             yield getattr(self, param.name)
+                         else:
+                             y"
+rich_3064,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,139.6,Model produced 0 lines of patch,,(none)
+rich_3063,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,49,80.6,Model produced 0 lines of patch,,(none)
+rich_3061,Textualize/rich,False,NO_PATCH_PRODUCED,-1,0,0,0,None,+0 / -0,none,48,132.0,Model produced 0 lines of patch,,(none)
